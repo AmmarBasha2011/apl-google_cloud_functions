@@ -1,0 +1,219 @@
+"""مولّد تلقائياً — مكتبة google_cloud_functions لـ APL.
+
+دوال جوجل.
+
+كل الأسماء وُلّدت آلياً من معرّفات الحزمة الحقيقية google.cloud.functions_v2، وتُرجم كل اسم إلى مسار
+Python كامل. كل عنصر يشير إلى كائن Python حقيقي في الحزمة.
+"""
+
+import re
+
+GOOGLE_CLOUD_FUNCTIONS_FUNCS = {
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_أنواع_فونكتيونس_إنشاء_فونكتيون_ريكويست": "google.cloud.functions_v2.types.functions.CreateFunctionRequest",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_أنواع_فونكتيونس_احذف_فونكتيون_ريكويست": "google.cloud.functions_v2.types.functions.DeleteFunctionRequest",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_أنواع_فونكتيونس_اوتوماتيك_حدّث_بوليسي": "google.cloud.functions_v2.types.functions.AutomaticUpdatePolicy",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_أنواع_فونكتيونس_بويلد_إعداد": "google.cloud.functions_v2.types.functions.BuildConfig",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_أنواع_فونكتيونس_جلب_فونكتيون_ريكويست": "google.cloud.functions_v2.types.functions.GetFunctionRequest",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_أنواع_فونكتيونس_جينيرات_دونلود_ورل_ريسبونس": "google.cloud.functions_v2.types.functions.GenerateDownloadUrlResponse",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_أنواع_فونكتيونس_جينيرات_دونلود_ورل_ريكويست": "google.cloud.functions_v2.types.functions.GenerateDownloadUrlRequest",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_أنواع_فونكتيونس_جينيرات_وبلود_ورل_ريسبونس": "google.cloud.functions_v2.types.functions.GenerateUploadUrlResponse",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_أنواع_فونكتيونس_جينيرات_وبلود_ورل_ريكويست": "google.cloud.functions_v2.types.functions.GenerateUploadUrlRequest",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_أنواع_فونكتيونس_حالة_ميساج": "google.cloud.functions_v2.types.functions.StateMessage",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_أنواع_فونكتيونس_حدّث_فونكتيون_ريكويست": "google.cloud.functions_v2.types.functions.UpdateFunctionRequest",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_أنواع_فونكتيونس_ريبو_ساورك": "google.cloud.functions_v2.types.functions.RepoSource",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_أنواع_فونكتيونس_ساورك": "google.cloud.functions_v2.types.functions.Source",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_أنواع_فونكتيونس_ساورك_بروفينانك": "google.cloud.functions_v2.types.functions.SourceProvenance",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_أنواع_فونكتيونس_ستاج": "google.cloud.functions_v2.types.functions.Stage",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_أنواع_فونكتيونس_ستوراج_ساورك": "google.cloud.functions_v2.types.functions.StorageSource",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_أنواع_فونكتيونس_سيرفيك_إعداد": "google.cloud.functions_v2.types.functions.ServiceConfig",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_أنواع_فونكتيونس_سيكريت_فولوم": "google.cloud.functions_v2.types.functions.SecretVolume",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_أنواع_فونكتيونس_سيكريت_ينف_فار": "google.cloud.functions_v2.types.functions.SecretEnvVar",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_أنواع_فونكتيونس_عند_ديبلوي_حدّث_بوليسي": "google.cloud.functions_v2.types.functions.OnDeployUpdatePolicy",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_أنواع_فونكتيونس_فونكتيون": "google.cloud.functions_v2.types.functions.Function",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_أنواع_فونكتيونس_قائمة_رونتيميس_ريسبونس": "google.cloud.functions_v2.types.functions.ListRuntimesResponse",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_أنواع_فونكتيونس_قائمة_رونتيميس_ريكويست": "google.cloud.functions_v2.types.functions.ListRuntimesRequest",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_أنواع_فونكتيونس_قائمة_فونكتيونس_ريسبونس": "google.cloud.functions_v2.types.functions.ListFunctionsResponse",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_أنواع_فونكتيونس_قائمة_فونكتيونس_ريكويست": "google.cloud.functions_v2.types.functions.ListFunctionsRequest",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_أنواع_فونكتيونس_لوكاتيون_ميتاداتا": "google.cloud.functions_v2.types.functions.LocationMetadata",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_أنواع_فونكتيونس_وبيراتيون_ميتاداتا": "google.cloud.functions_v2.types.functions.OperationMetadata",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_أنواع_فونكتيونس_وبيراتيون_نوع": "google.cloud.functions_v2.types.functions.OperationType",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_أنواع_فونكتيونس_يفينت_تريجير": "google.cloud.functions_v2.types.functions.EventTrigger",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_أنواع_فونكتيونس_يفينت_صفّي": "google.cloud.functions_v2.types.functions.EventFilter",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_أنواع_فونكتيونس_ينفيرونمينت": "google.cloud.functions_v2.types.functions.Environment",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_سيرفيسيس_فونكتيون_سيرفيك_اسينك_كلينت_فونكتيون_سيرفيك_اسينك_كلينت": "google.cloud.functions_v2.services.function_service.async_client.FunctionServiceAsyncClient",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_سيرفيسيس_فونكتيون_سيرفيك_اسينك_كلينت_فونكتيون_سيرفيك_اسينك_كلينت_إنشاء_فونكتيون": "google.cloud.functions_v2.services.function_service.async_client.FunctionServiceAsyncClient.create_function",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_سيرفيسيس_فونكتيون_سيرفيك_اسينك_كلينت_فونكتيون_سيرفيك_اسينك_كلينت_احذف_فونكتيون": "google.cloud.functions_v2.services.function_service.async_client.FunctionServiceAsyncClient.delete_function",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_سيرفيسيس_فونكتيون_سيرفيك_اسينك_كلينت_فونكتيون_سيرفيك_اسينك_كلينت_بارس_بويلد_مسار": "google.cloud.functions_v2.services.function_service.async_client.FunctionServiceAsyncClient.parse_build_path",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_سيرفيسيس_فونكتيون_سيرفيك_اسينك_كلينت_فونكتيون_سيرفيك_اسينك_كلينت_بارس_تريجير_مسار": "google.cloud.functions_v2.services.function_service.async_client.FunctionServiceAsyncClient.parse_trigger_path",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_سيرفيسيس_فونكتيون_سيرفيك_اسينك_كلينت_فونكتيون_سيرفيك_اسينك_كلينت_بارس_تشانيل_مسار": "google.cloud.functions_v2.services.function_service.async_client.FunctionServiceAsyncClient.parse_channel_path",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_سيرفيسيس_فونكتيون_سيرفيك_اسينك_كلينت_فونكتيون_سيرفيك_اسينك_كلينت_بارس_توبيك_مسار": "google.cloud.functions_v2.services.function_service.async_client.FunctionServiceAsyncClient.parse_topic_path",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_سيرفيسيس_فونكتيون_سيرفيك_اسينك_كلينت_فونكتيون_سيرفيك_اسينك_كلينت_بارس_ريبوسيتوري_مسار": "google.cloud.functions_v2.services.function_service.async_client.FunctionServiceAsyncClient.parse_repository_path",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_سيرفيسيس_فونكتيون_سيرفيك_اسينك_كلينت_فونكتيون_سيرفيك_اسينك_كلينت_بارس_سيرفيك_مسار": "google.cloud.functions_v2.services.function_service.async_client.FunctionServiceAsyncClient.parse_service_path",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_سيرفيسيس_فونكتيون_سيرفيك_اسينك_كلينت_فونكتيون_سيرفيك_اسينك_كلينت_بارس_فونكتيون_مسار": "google.cloud.functions_v2.services.function_service.async_client.FunctionServiceAsyncClient.parse_function_path",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_سيرفيسيس_فونكتيون_سيرفيك_اسينك_كلينت_فونكتيون_سيرفيك_اسينك_كلينت_بارس_كريبتو_مفتاح_مسار": "google.cloud.functions_v2.services.function_service.async_client.FunctionServiceAsyncClient.parse_crypto_key_path",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_سيرفيسيس_فونكتيون_سيرفيك_اسينك_كلينت_فونكتيون_سيرفيك_اسينك_كلينت_بارس_كومون_بروجيكت_مسار": "google.cloud.functions_v2.services.function_service.async_client.FunctionServiceAsyncClient.parse_common_project_path",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_سيرفيسيس_فونكتيون_سيرفيك_اسينك_كلينت_فونكتيون_سيرفيك_اسينك_كلينت_بارس_كومون_بيلينج_اكاونت_مسار": "google.cloud.functions_v2.services.function_service.async_client.FunctionServiceAsyncClient.parse_common_billing_account_path",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_سيرفيسيس_فونكتيون_سيرفيك_اسينك_كلينت_فونكتيون_سيرفيك_اسينك_كلينت_بارس_كومون_فولدير_مسار": "google.cloud.functions_v2.services.function_service.async_client.FunctionServiceAsyncClient.parse_common_folder_path",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_سيرفيسيس_فونكتيون_سيرفيك_اسينك_كلينت_فونكتيون_سيرفيك_اسينك_كلينت_بارس_كومون_لوكاتيون_مسار": "google.cloud.functions_v2.services.function_service.async_client.FunctionServiceAsyncClient.parse_common_location_path",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_سيرفيسيس_فونكتيون_سيرفيك_اسينك_كلينت_فونكتيون_سيرفيك_اسينك_كلينت_بارس_كومون_ورجانيزاتيون_مسار": "google.cloud.functions_v2.services.function_service.async_client.FunctionServiceAsyncClient.parse_common_organization_path",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_سيرفيسيس_فونكتيون_سيرفيك_اسينك_كلينت_فونكتيون_سيرفيك_اسينك_كلينت_بارس_كونيكتور_مسار": "google.cloud.functions_v2.services.function_service.async_client.FunctionServiceAsyncClient.parse_connector_path",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_سيرفيسيس_فونكتيون_سيرفيك_اسينك_كلينت_فونكتيون_سيرفيك_اسينك_كلينت_بارس_وركير_بول_مسار": "google.cloud.functions_v2.services.function_service.async_client.FunctionServiceAsyncClient.parse_worker_pool_path",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_سيرفيسيس_فونكتيون_سيرفيك_اسينك_كلينت_فونكتيون_سيرفيك_اسينك_كلينت_بويلد_مسار": "google.cloud.functions_v2.services.function_service.async_client.FunctionServiceAsyncClient.build_path",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_سيرفيسيس_فونكتيون_سيرفيك_اسينك_كلينت_فونكتيون_سيرفيك_اسينك_كلينت_تريجير_مسار": "google.cloud.functions_v2.services.function_service.async_client.FunctionServiceAsyncClient.trigger_path",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_سيرفيسيس_فونكتيون_سيرفيك_اسينك_كلينت_فونكتيون_سيرفيك_اسينك_كلينت_تشانيل_مسار": "google.cloud.functions_v2.services.function_service.async_client.FunctionServiceAsyncClient.channel_path",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_سيرفيسيس_فونكتيون_سيرفيك_اسينك_كلينت_فونكتيون_سيرفيك_اسينك_كلينت_توبيك_مسار": "google.cloud.functions_v2.services.function_service.async_client.FunctionServiceAsyncClient.topic_path",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_سيرفيسيس_فونكتيون_سيرفيك_اسينك_كلينت_فونكتيون_سيرفيك_اسينك_كلينت_تيست_يام_بيرميسيونس": "google.cloud.functions_v2.services.function_service.async_client.FunctionServiceAsyncClient.test_iam_permissions",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_سيرفيسيس_فونكتيون_سيرفيك_اسينك_كلينت_فونكتيون_سيرفيك_اسينك_كلينت_جلب_فونكتيون": "google.cloud.functions_v2.services.function_service.async_client.FunctionServiceAsyncClient.get_function",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_سيرفيسيس_فونكتيون_سيرفيك_اسينك_كلينت_فونكتيون_سيرفيك_اسينك_كلينت_جلب_متلس_يندبوينت_اند_سيرت_ساورك": "google.cloud.functions_v2.services.function_service.async_client.FunctionServiceAsyncClient.get_mtls_endpoint_and_cert_source",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_سيرفيسيس_فونكتيون_سيرفيك_اسينك_كلينت_فونكتيون_سيرفيك_اسينك_كلينت_جلب_وبيراتيون": "google.cloud.functions_v2.services.function_service.async_client.FunctionServiceAsyncClient.get_operation",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_سيرفيسيس_فونكتيون_سيرفيك_اسينك_كلينت_فونكتيون_سيرفيك_اسينك_كلينت_جلب_يام_بوليسي": "google.cloud.functions_v2.services.function_service.async_client.FunctionServiceAsyncClient.get_iam_policy",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_سيرفيسيس_فونكتيون_سيرفيك_اسينك_كلينت_فونكتيون_سيرفيك_اسينك_كلينت_جينيرات_دونلود_ورل": "google.cloud.functions_v2.services.function_service.async_client.FunctionServiceAsyncClient.generate_download_url",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_سيرفيسيس_فونكتيون_سيرفيك_اسينك_كلينت_فونكتيون_سيرفيك_اسينك_كلينت_جينيرات_وبلود_ورل": "google.cloud.functions_v2.services.function_service.async_client.FunctionServiceAsyncClient.generate_upload_url",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_سيرفيسيس_فونكتيون_سيرفيك_اسينك_كلينت_فونكتيون_سيرفيك_اسينك_كلينت_حدّث_فونكتيون": "google.cloud.functions_v2.services.function_service.async_client.FunctionServiceAsyncClient.update_function",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_سيرفيسيس_فونكتيون_سيرفيك_اسينك_كلينت_فونكتيون_سيرفيك_اسينك_كلينت_ريبوسيتوري_مسار": "google.cloud.functions_v2.services.function_service.async_client.FunctionServiceAsyncClient.repository_path",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_سيرفيسيس_فونكتيون_سيرفيك_اسينك_كلينت_فونكتيون_سيرفيك_اسينك_كلينت_سيرفيك_مسار": "google.cloud.functions_v2.services.function_service.async_client.FunctionServiceAsyncClient.service_path",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_سيرفيسيس_فونكتيون_سيرفيك_اسينك_كلينت_فونكتيون_سيرفيك_اسينك_كلينت_ضبط_يام_بوليسي": "google.cloud.functions_v2.services.function_service.async_client.FunctionServiceAsyncClient.set_iam_policy",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_سيرفيسيس_فونكتيون_سيرفيك_اسينك_كلينت_فونكتيون_سيرفيك_اسينك_كلينت_فروم_سيرفيك_اكاونت_معلومات": "google.cloud.functions_v2.services.function_service.async_client.FunctionServiceAsyncClient.from_service_account_info",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_سيرفيسيس_فونكتيون_سيرفيك_اسينك_كلينت_فونكتيون_سيرفيك_اسينك_كلينت_فروم_سيرفيك_اكاونت_ملف": "google.cloud.functions_v2.services.function_service.async_client.FunctionServiceAsyncClient.from_service_account_file",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_سيرفيسيس_فونكتيون_سيرفيك_اسينك_كلينت_فونكتيون_سيرفيك_اسينك_كلينت_فونكتيون_مسار": "google.cloud.functions_v2.services.function_service.async_client.FunctionServiceAsyncClient.function_path",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_سيرفيسيس_فونكتيون_سيرفيك_اسينك_كلينت_فونكتيون_سيرفيك_اسينك_كلينت_قائمة_رونتيميس": "google.cloud.functions_v2.services.function_service.async_client.FunctionServiceAsyncClient.list_runtimes",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_سيرفيسيس_فونكتيون_سيرفيك_اسينك_كلينت_فونكتيون_سيرفيك_اسينك_كلينت_قائمة_فونكتيونس": "google.cloud.functions_v2.services.function_service.async_client.FunctionServiceAsyncClient.list_functions",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_سيرفيسيس_فونكتيون_سيرفيك_اسينك_كلينت_فونكتيون_سيرفيك_اسينك_كلينت_قائمة_لوكاتيونس": "google.cloud.functions_v2.services.function_service.async_client.FunctionServiceAsyncClient.list_locations",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_سيرفيسيس_فونكتيون_سيرفيك_اسينك_كلينت_فونكتيون_سيرفيك_اسينك_كلينت_قائمة_وبيراتيونس": "google.cloud.functions_v2.services.function_service.async_client.FunctionServiceAsyncClient.list_operations",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_سيرفيسيس_فونكتيون_سيرفيك_اسينك_كلينت_فونكتيون_سيرفيك_اسينك_كلينت_كريبتو_مفتاح_مسار": "google.cloud.functions_v2.services.function_service.async_client.FunctionServiceAsyncClient.crypto_key_path",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_سيرفيسيس_فونكتيون_سيرفيك_اسينك_كلينت_فونكتيون_سيرفيك_اسينك_كلينت_كومون_بروجيكت_مسار": "google.cloud.functions_v2.services.function_service.async_client.FunctionServiceAsyncClient.common_project_path",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_سيرفيسيس_فونكتيون_سيرفيك_اسينك_كلينت_فونكتيون_سيرفيك_اسينك_كلينت_كومون_بيلينج_اكاونت_مسار": "google.cloud.functions_v2.services.function_service.async_client.FunctionServiceAsyncClient.common_billing_account_path",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_سيرفيسيس_فونكتيون_سيرفيك_اسينك_كلينت_فونكتيون_سيرفيك_اسينك_كلينت_كومون_فولدير_مسار": "google.cloud.functions_v2.services.function_service.async_client.FunctionServiceAsyncClient.common_folder_path",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_سيرفيسيس_فونكتيون_سيرفيك_اسينك_كلينت_فونكتيون_سيرفيك_اسينك_كلينت_كومون_لوكاتيون_مسار": "google.cloud.functions_v2.services.function_service.async_client.FunctionServiceAsyncClient.common_location_path",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_سيرفيسيس_فونكتيون_سيرفيك_اسينك_كلينت_فونكتيون_سيرفيك_اسينك_كلينت_كومون_ورجانيزاتيون_مسار": "google.cloud.functions_v2.services.function_service.async_client.FunctionServiceAsyncClient.common_organization_path",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_سيرفيسيس_فونكتيون_سيرفيك_اسينك_كلينت_فونكتيون_سيرفيك_اسينك_كلينت_كونيكتور_مسار": "google.cloud.functions_v2.services.function_service.async_client.FunctionServiceAsyncClient.connector_path",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_سيرفيسيس_فونكتيون_سيرفيك_اسينك_كلينت_فونكتيون_سيرفيك_اسينك_كلينت_وركير_بول_مسار": "google.cloud.functions_v2.services.function_service.async_client.FunctionServiceAsyncClient.worker_pool_path",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_سيرفيسيس_فونكتيون_سيرفيك_باجيرس_قائمة_فونكتيونس_اسينك_باجير": "google.cloud.functions_v2.services.function_service.pagers.ListFunctionsAsyncPager",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_سيرفيسيس_فونكتيون_سيرفيك_باجيرس_قائمة_فونكتيونس_باجير": "google.cloud.functions_v2.services.function_service.pagers.ListFunctionsPager",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_سيرفيسيس_فونكتيون_سيرفيك_ترانسبورتس_أساس_فونكتيون_سيرفيك_ترانسبورت": "google.cloud.functions_v2.services.function_service.transports.base.FunctionServiceTransport",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_سيرفيسيس_فونكتيون_سيرفيك_ترانسبورتس_أساس_فونكتيون_سيرفيك_ترانسبورت_أغلق": "google.cloud.functions_v2.services.function_service.transports.base.FunctionServiceTransport.close",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_سيرفيسيس_فونكتيون_سيرفيك_ترانسبورتس_جربك_اسينسيو_فونكتيون_سيرفيك_جربك_اسينك_IO_ترانسبورت": "google.cloud.functions_v2.services.function_service.transports.grpc_asyncio.FunctionServiceGrpcAsyncIOTransport",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_سيرفيسيس_فونكتيون_سيرفيك_ترانسبورتس_جربك_اسينسيو_فونكتيون_سيرفيك_جربك_اسينك_IO_ترانسبورت_أغلق": "google.cloud.functions_v2.services.function_service.transports.grpc_asyncio.FunctionServiceGrpcAsyncIOTransport.close",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_سيرفيسيس_فونكتيون_سيرفيك_ترانسبورتس_جربك_اسينسيو_فونكتيون_سيرفيك_جربك_اسينك_IO_ترانسبورت_إنشاء_تشانيل": "google.cloud.functions_v2.services.function_service.transports.grpc_asyncio.FunctionServiceGrpcAsyncIOTransport.create_channel",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_سيرفيسيس_فونكتيون_سيرفيك_ترانسبورتس_جربك_فونكتيون_سيرفيك_جربك_ترانسبورت": "google.cloud.functions_v2.services.function_service.transports.grpc.FunctionServiceGrpcTransport",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_سيرفيسيس_فونكتيون_سيرفيك_ترانسبورتس_جربك_فونكتيون_سيرفيك_جربك_ترانسبورت_أغلق": "google.cloud.functions_v2.services.function_service.transports.grpc.FunctionServiceGrpcTransport.close",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_سيرفيسيس_فونكتيون_سيرفيك_ترانسبورتس_جربك_فونكتيون_سيرفيك_جربك_ترانسبورت_إنشاء_تشانيل": "google.cloud.functions_v2.services.function_service.transports.grpc.FunctionServiceGrpcTransport.create_channel",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_سيرفيسيس_فونكتيون_سيرفيك_ترانسبورتس_ريست_فونكتيون_سيرفيك_ريست_ترانسبورت": "google.cloud.functions_v2.services.function_service.transports.rest.FunctionServiceRestTransport",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_سيرفيسيس_فونكتيون_سيرفيك_ترانسبورتس_ريست_فونكتيون_سيرفيك_ريست_ترانسبورت_أغلق": "google.cloud.functions_v2.services.function_service.transports.rest.FunctionServiceRestTransport.close",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_سيرفيسيس_فونكتيون_سيرفيك_ترانسبورتس_ريست_فونكتيون_سيرفيك_ريست_ستوب": "google.cloud.functions_v2.services.function_service.transports.rest.FunctionServiceRestStub",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_سيرفيسيس_فونكتيون_سيرفيك_ترانسبورتس_ريست_فونكتيون_سيرفيك_ريست_ينتيرسيبتور": "google.cloud.functions_v2.services.function_service.transports.rest.FunctionServiceRestInterceptor",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_سيرفيسيس_فونكتيون_سيرفيك_ترانسبورتس_ريست_فونكتيون_سيرفيك_ريست_ينتيرسيبتور_بر_إنشاء_فونكتيون": "google.cloud.functions_v2.services.function_service.transports.rest.FunctionServiceRestInterceptor.pre_create_function",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_سيرفيسيس_فونكتيون_سيرفيك_ترانسبورتس_ريست_فونكتيون_سيرفيك_ريست_ينتيرسيبتور_بر_احذف_فونكتيون": "google.cloud.functions_v2.services.function_service.transports.rest.FunctionServiceRestInterceptor.pre_delete_function",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_سيرفيسيس_فونكتيون_سيرفيك_ترانسبورتس_ريست_فونكتيون_سيرفيك_ريست_ينتيرسيبتور_بر_تيست_يام_بيرميسيونس": "google.cloud.functions_v2.services.function_service.transports.rest.FunctionServiceRestInterceptor.pre_test_iam_permissions",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_سيرفيسيس_فونكتيون_سيرفيك_ترانسبورتس_ريست_فونكتيون_سيرفيك_ريست_ينتيرسيبتور_بر_جلب_فونكتيون": "google.cloud.functions_v2.services.function_service.transports.rest.FunctionServiceRestInterceptor.pre_get_function",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_سيرفيسيس_فونكتيون_سيرفيك_ترانسبورتس_ريست_فونكتيون_سيرفيك_ريست_ينتيرسيبتور_بر_جلب_وبيراتيون": "google.cloud.functions_v2.services.function_service.transports.rest.FunctionServiceRestInterceptor.pre_get_operation",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_سيرفيسيس_فونكتيون_سيرفيك_ترانسبورتس_ريست_فونكتيون_سيرفيك_ريست_ينتيرسيبتور_بر_جلب_يام_بوليسي": "google.cloud.functions_v2.services.function_service.transports.rest.FunctionServiceRestInterceptor.pre_get_iam_policy",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_سيرفيسيس_فونكتيون_سيرفيك_ترانسبورتس_ريست_فونكتيون_سيرفيك_ريست_ينتيرسيبتور_بر_جينيرات_دونلود_ورل": "google.cloud.functions_v2.services.function_service.transports.rest.FunctionServiceRestInterceptor.pre_generate_download_url",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_سيرفيسيس_فونكتيون_سيرفيك_ترانسبورتس_ريست_فونكتيون_سيرفيك_ريست_ينتيرسيبتور_بر_جينيرات_وبلود_ورل": "google.cloud.functions_v2.services.function_service.transports.rest.FunctionServiceRestInterceptor.pre_generate_upload_url",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_سيرفيسيس_فونكتيون_سيرفيك_ترانسبورتس_ريست_فونكتيون_سيرفيك_ريست_ينتيرسيبتور_بر_حدّث_فونكتيون": "google.cloud.functions_v2.services.function_service.transports.rest.FunctionServiceRestInterceptor.pre_update_function",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_سيرفيسيس_فونكتيون_سيرفيك_ترانسبورتس_ريست_فونكتيون_سيرفيك_ريست_ينتيرسيبتور_بر_ضبط_يام_بوليسي": "google.cloud.functions_v2.services.function_service.transports.rest.FunctionServiceRestInterceptor.pre_set_iam_policy",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_سيرفيسيس_فونكتيون_سيرفيك_ترانسبورتس_ريست_فونكتيون_سيرفيك_ريست_ينتيرسيبتور_بر_قائمة_رونتيميس": "google.cloud.functions_v2.services.function_service.transports.rest.FunctionServiceRestInterceptor.pre_list_runtimes",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_سيرفيسيس_فونكتيون_سيرفيك_ترانسبورتس_ريست_فونكتيون_سيرفيك_ريست_ينتيرسيبتور_بر_قائمة_فونكتيونس": "google.cloud.functions_v2.services.function_service.transports.rest.FunctionServiceRestInterceptor.pre_list_functions",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_سيرفيسيس_فونكتيون_سيرفيك_ترانسبورتس_ريست_فونكتيون_سيرفيك_ريست_ينتيرسيبتور_بر_قائمة_لوكاتيونس": "google.cloud.functions_v2.services.function_service.transports.rest.FunctionServiceRestInterceptor.pre_list_locations",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_سيرفيسيس_فونكتيون_سيرفيك_ترانسبورتس_ريست_فونكتيون_سيرفيك_ريست_ينتيرسيبتور_بر_قائمة_وبيراتيونس": "google.cloud.functions_v2.services.function_service.transports.rest.FunctionServiceRestInterceptor.pre_list_operations",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_سيرفيسيس_فونكتيون_سيرفيك_ترانسبورتس_ريست_فونكتيون_سيرفيك_ريست_ينتيرسيبتور_بوست_إنشاء_فونكتيون": "google.cloud.functions_v2.services.function_service.transports.rest.FunctionServiceRestInterceptor.post_create_function",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_سيرفيسيس_فونكتيون_سيرفيك_ترانسبورتس_ريست_فونكتيون_سيرفيك_ريست_ينتيرسيبتور_بوست_إنشاء_فونكتيون_ويث_ميتاداتا": "google.cloud.functions_v2.services.function_service.transports.rest.FunctionServiceRestInterceptor.post_create_function_with_metadata",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_سيرفيسيس_فونكتيون_سيرفيك_ترانسبورتس_ريست_فونكتيون_سيرفيك_ريست_ينتيرسيبتور_بوست_احذف_فونكتيون": "google.cloud.functions_v2.services.function_service.transports.rest.FunctionServiceRestInterceptor.post_delete_function",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_سيرفيسيس_فونكتيون_سيرفيك_ترانسبورتس_ريست_فونكتيون_سيرفيك_ريست_ينتيرسيبتور_بوست_احذف_فونكتيون_ويث_ميتاداتا": "google.cloud.functions_v2.services.function_service.transports.rest.FunctionServiceRestInterceptor.post_delete_function_with_metadata",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_سيرفيسيس_فونكتيون_سيرفيك_ترانسبورتس_ريست_فونكتيون_سيرفيك_ريست_ينتيرسيبتور_بوست_تيست_يام_بيرميسيونس": "google.cloud.functions_v2.services.function_service.transports.rest.FunctionServiceRestInterceptor.post_test_iam_permissions",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_سيرفيسيس_فونكتيون_سيرفيك_ترانسبورتس_ريست_فونكتيون_سيرفيك_ريست_ينتيرسيبتور_بوست_جلب_فونكتيون": "google.cloud.functions_v2.services.function_service.transports.rest.FunctionServiceRestInterceptor.post_get_function",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_سيرفيسيس_فونكتيون_سيرفيك_ترانسبورتس_ريست_فونكتيون_سيرفيك_ريست_ينتيرسيبتور_بوست_جلب_فونكتيون_ويث_ميتاداتا": "google.cloud.functions_v2.services.function_service.transports.rest.FunctionServiceRestInterceptor.post_get_function_with_metadata",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_سيرفيسيس_فونكتيون_سيرفيك_ترانسبورتس_ريست_فونكتيون_سيرفيك_ريست_ينتيرسيبتور_بوست_جلب_وبيراتيون": "google.cloud.functions_v2.services.function_service.transports.rest.FunctionServiceRestInterceptor.post_get_operation",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_سيرفيسيس_فونكتيون_سيرفيك_ترانسبورتس_ريست_فونكتيون_سيرفيك_ريست_ينتيرسيبتور_بوست_جلب_يام_بوليسي": "google.cloud.functions_v2.services.function_service.transports.rest.FunctionServiceRestInterceptor.post_get_iam_policy",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_سيرفيسيس_فونكتيون_سيرفيك_ترانسبورتس_ريست_فونكتيون_سيرفيك_ريست_ينتيرسيبتور_بوست_جينيرات_دونلود_ورل": "google.cloud.functions_v2.services.function_service.transports.rest.FunctionServiceRestInterceptor.post_generate_download_url",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_سيرفيسيس_فونكتيون_سيرفيك_ترانسبورتس_ريست_فونكتيون_سيرفيك_ريست_ينتيرسيبتور_بوست_جينيرات_دونلود_ورل_ويث_ميتاداتا": "google.cloud.functions_v2.services.function_service.transports.rest.FunctionServiceRestInterceptor.post_generate_download_url_with_metadata",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_سيرفيسيس_فونكتيون_سيرفيك_ترانسبورتس_ريست_فونكتيون_سيرفيك_ريست_ينتيرسيبتور_بوست_جينيرات_وبلود_ورل": "google.cloud.functions_v2.services.function_service.transports.rest.FunctionServiceRestInterceptor.post_generate_upload_url",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_سيرفيسيس_فونكتيون_سيرفيك_ترانسبورتس_ريست_فونكتيون_سيرفيك_ريست_ينتيرسيبتور_بوست_جينيرات_وبلود_ورل_ويث_ميتاداتا": "google.cloud.functions_v2.services.function_service.transports.rest.FunctionServiceRestInterceptor.post_generate_upload_url_with_metadata",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_سيرفيسيس_فونكتيون_سيرفيك_ترانسبورتس_ريست_فونكتيون_سيرفيك_ريست_ينتيرسيبتور_بوست_حدّث_فونكتيون": "google.cloud.functions_v2.services.function_service.transports.rest.FunctionServiceRestInterceptor.post_update_function",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_سيرفيسيس_فونكتيون_سيرفيك_ترانسبورتس_ريست_فونكتيون_سيرفيك_ريست_ينتيرسيبتور_بوست_حدّث_فونكتيون_ويث_ميتاداتا": "google.cloud.functions_v2.services.function_service.transports.rest.FunctionServiceRestInterceptor.post_update_function_with_metadata",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_سيرفيسيس_فونكتيون_سيرفيك_ترانسبورتس_ريست_فونكتيون_سيرفيك_ريست_ينتيرسيبتور_بوست_ضبط_يام_بوليسي": "google.cloud.functions_v2.services.function_service.transports.rest.FunctionServiceRestInterceptor.post_set_iam_policy",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_سيرفيسيس_فونكتيون_سيرفيك_ترانسبورتس_ريست_فونكتيون_سيرفيك_ريست_ينتيرسيبتور_بوست_قائمة_رونتيميس": "google.cloud.functions_v2.services.function_service.transports.rest.FunctionServiceRestInterceptor.post_list_runtimes",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_سيرفيسيس_فونكتيون_سيرفيك_ترانسبورتس_ريست_فونكتيون_سيرفيك_ريست_ينتيرسيبتور_بوست_قائمة_رونتيميس_ويث_ميتاداتا": "google.cloud.functions_v2.services.function_service.transports.rest.FunctionServiceRestInterceptor.post_list_runtimes_with_metadata",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_سيرفيسيس_فونكتيون_سيرفيك_ترانسبورتس_ريست_فونكتيون_سيرفيك_ريست_ينتيرسيبتور_بوست_قائمة_فونكتيونس": "google.cloud.functions_v2.services.function_service.transports.rest.FunctionServiceRestInterceptor.post_list_functions",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_سيرفيسيس_فونكتيون_سيرفيك_ترانسبورتس_ريست_فونكتيون_سيرفيك_ريست_ينتيرسيبتور_بوست_قائمة_فونكتيونس_ويث_ميتاداتا": "google.cloud.functions_v2.services.function_service.transports.rest.FunctionServiceRestInterceptor.post_list_functions_with_metadata",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_سيرفيسيس_فونكتيون_سيرفيك_ترانسبورتس_ريست_فونكتيون_سيرفيك_ريست_ينتيرسيبتور_بوست_قائمة_لوكاتيونس": "google.cloud.functions_v2.services.function_service.transports.rest.FunctionServiceRestInterceptor.post_list_locations",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_سيرفيسيس_فونكتيون_سيرفيك_ترانسبورتس_ريست_فونكتيون_سيرفيك_ريست_ينتيرسيبتور_بوست_قائمة_وبيراتيونس": "google.cloud.functions_v2.services.function_service.transports.rest.FunctionServiceRestInterceptor.post_list_operations",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_سيرفيسيس_فونكتيون_سيرفيك_كلينت_فونكتيون_سيرفيك_كلينت": "google.cloud.functions_v2.services.function_service.client.FunctionServiceClient",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_سيرفيسيس_فونكتيون_سيرفيك_كلينت_فونكتيون_سيرفيك_كلينت_إنشاء_فونكتيون": "google.cloud.functions_v2.services.function_service.client.FunctionServiceClient.create_function",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_سيرفيسيس_فونكتيون_سيرفيك_كلينت_فونكتيون_سيرفيك_كلينت_احذف_فونكتيون": "google.cloud.functions_v2.services.function_service.client.FunctionServiceClient.delete_function",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_سيرفيسيس_فونكتيون_سيرفيك_كلينت_فونكتيون_سيرفيك_كلينت_تيست_يام_بيرميسيونس": "google.cloud.functions_v2.services.function_service.client.FunctionServiceClient.test_iam_permissions",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_سيرفيسيس_فونكتيون_سيرفيك_كلينت_فونكتيون_سيرفيك_كلينت_جلب_فونكتيون": "google.cloud.functions_v2.services.function_service.client.FunctionServiceClient.get_function",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_سيرفيسيس_فونكتيون_سيرفيك_كلينت_فونكتيون_سيرفيك_كلينت_جلب_متلس_يندبوينت_اند_سيرت_ساورك": "google.cloud.functions_v2.services.function_service.client.FunctionServiceClient.get_mtls_endpoint_and_cert_source",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_سيرفيسيس_فونكتيون_سيرفيك_كلينت_فونكتيون_سيرفيك_كلينت_جلب_وبيراتيون": "google.cloud.functions_v2.services.function_service.client.FunctionServiceClient.get_operation",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_سيرفيسيس_فونكتيون_سيرفيك_كلينت_فونكتيون_سيرفيك_كلينت_جلب_يام_بوليسي": "google.cloud.functions_v2.services.function_service.client.FunctionServiceClient.get_iam_policy",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_سيرفيسيس_فونكتيون_سيرفيك_كلينت_فونكتيون_سيرفيك_كلينت_جينيرات_دونلود_ورل": "google.cloud.functions_v2.services.function_service.client.FunctionServiceClient.generate_download_url",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_سيرفيسيس_فونكتيون_سيرفيك_كلينت_فونكتيون_سيرفيك_كلينت_جينيرات_وبلود_ورل": "google.cloud.functions_v2.services.function_service.client.FunctionServiceClient.generate_upload_url",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_سيرفيسيس_فونكتيون_سيرفيك_كلينت_فونكتيون_سيرفيك_كلينت_حدّث_فونكتيون": "google.cloud.functions_v2.services.function_service.client.FunctionServiceClient.update_function",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_سيرفيسيس_فونكتيون_سيرفيك_كلينت_فونكتيون_سيرفيك_كلينت_ضبط_يام_بوليسي": "google.cloud.functions_v2.services.function_service.client.FunctionServiceClient.set_iam_policy",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_سيرفيسيس_فونكتيون_سيرفيك_كلينت_فونكتيون_سيرفيك_كلينت_فروم_سيرفيك_اكاونت_معلومات": "google.cloud.functions_v2.services.function_service.client.FunctionServiceClient.from_service_account_info",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_سيرفيسيس_فونكتيون_سيرفيك_كلينت_فونكتيون_سيرفيك_كلينت_فروم_سيرفيك_اكاونت_ملف": "google.cloud.functions_v2.services.function_service.client.FunctionServiceClient.from_service_account_file",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_سيرفيسيس_فونكتيون_سيرفيك_كلينت_فونكتيون_سيرفيك_كلينت_قائمة_رونتيميس": "google.cloud.functions_v2.services.function_service.client.FunctionServiceClient.list_runtimes",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_سيرفيسيس_فونكتيون_سيرفيك_كلينت_فونكتيون_سيرفيك_كلينت_قائمة_فونكتيونس": "google.cloud.functions_v2.services.function_service.client.FunctionServiceClient.list_functions",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_سيرفيسيس_فونكتيون_سيرفيك_كلينت_فونكتيون_سيرفيك_كلينت_قائمة_لوكاتيونس": "google.cloud.functions_v2.services.function_service.client.FunctionServiceClient.list_locations",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_سيرفيسيس_فونكتيون_سيرفيك_كلينت_فونكتيون_سيرفيك_كلينت_قائمة_وبيراتيونس": "google.cloud.functions_v2.services.function_service.client.FunctionServiceClient.list_operations",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_سيرفيسيس_فونكتيون_سيرفيك_كلينت_فونكتيون_سيرفيك_كلينت_ميتا": "google.cloud.functions_v2.services.function_service.client.FunctionServiceClientMeta",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_سيرفيسيس_فونكتيون_سيرفيك_كلينت_فونكتيون_سيرفيك_كلينت_ميتا_جلب_ترانسبورت_كلاس": "google.cloud.functions_v2.services.function_service.client.FunctionServiceClientMeta.get_transport_class",
+}
+
+GOOGLE_CLOUD_FUNCTIONS_CONSTS = {
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_أنواع_فونكتيونس_وبيراتيون_نوع_إنشاء_فونكتيون": "google.cloud.functions_v2.types.functions.OperationType.CREATE_FUNCTION",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_أنواع_فونكتيونس_وبيراتيون_نوع_احذف_فونكتيون": "google.cloud.functions_v2.types.functions.OperationType.DELETE_FUNCTION",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_أنواع_فونكتيونس_وبيراتيون_نوع_حدّث_فونكتيون": "google.cloud.functions_v2.types.functions.OperationType.UPDATE_FUNCTION",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_أنواع_فونكتيونس_وبيراتيون_نوع_وبيراتيونتيب_ونسبيسيفيد": "google.cloud.functions_v2.types.functions.OperationType.OPERATIONTYPE_UNSPECIFIED",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_أنواع_فونكتيونس_ينفيرونمينت_GEN_1": "google.cloud.functions_v2.types.functions.Environment.GEN_1",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_أنواع_فونكتيونس_ينفيرونمينت_GEN_2": "google.cloud.functions_v2.types.functions.Environment.GEN_2",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_أنواع_فونكتيونس_ينفيرونمينت_ينفيرونمينت_ونسبيسيفيد": "google.cloud.functions_v2.types.functions.Environment.ENVIRONMENT_UNSPECIFIED",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_سيرفيسيس_فونكتيون_سيرفيك_اسينك_كلينت_فونكتيون_سيرفيك_اسينك_كلينت_افتراضي_MTLS_يندبوينت": "google.cloud.functions_v2.services.function_service.async_client.FunctionServiceAsyncClient.DEFAULT_MTLS_ENDPOINT",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_سيرفيسيس_فونكتيون_سيرفيك_اسينك_كلينت_فونكتيون_سيرفيك_اسينك_كلينت_افتراضي_يندبوينت": "google.cloud.functions_v2.services.function_service.async_client.FunctionServiceAsyncClient.DEFAULT_ENDPOINT",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_سيرفيسيس_فونكتيون_سيرفيك_اسينك_كلينت_كلينت_تسجيل_سوبورتيد": "google.cloud.functions_v2.services.function_service.async_client.CLIENT_LOGGING_SUPPORTED",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_سيرفيسيس_فونكتيون_سيرفيك_ترانسبورتس_أساس_فونكتيون_سيرفيك_ترانسبورت_افتراضي_HOST": "google.cloud.functions_v2.services.function_service.transports.base.FunctionServiceTransport.DEFAULT_HOST",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_سيرفيسيس_فونكتيون_سيرفيك_ترانسبورتس_جربك_اسينسيو_كلينت_تسجيل_سوبورتيد": "google.cloud.functions_v2.services.function_service.transports.grpc_asyncio.CLIENT_LOGGING_SUPPORTED",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_سيرفيسيس_فونكتيون_سيرفيك_ترانسبورتس_جربك_كلينت_تسجيل_سوبورتيد": "google.cloud.functions_v2.services.function_service.transports.grpc.CLIENT_LOGGING_SUPPORTED",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_سيرفيسيس_فونكتيون_سيرفيك_ترانسبورتس_ريست_كلينت_تسجيل_سوبورتيد": "google.cloud.functions_v2.services.function_service.transports.rest.CLIENT_LOGGING_SUPPORTED",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_سيرفيسيس_فونكتيون_سيرفيك_كلينت_فونكتيون_سيرفيك_كلينت_افتراضي_MTLS_يندبوينت": "google.cloud.functions_v2.services.function_service.client.FunctionServiceClient.DEFAULT_MTLS_ENDPOINT",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_سيرفيسيس_فونكتيون_سيرفيك_كلينت_فونكتيون_سيرفيك_كلينت_افتراضي_يندبوينت": "google.cloud.functions_v2.services.function_service.client.FunctionServiceClient.DEFAULT_ENDPOINT",
+    "جوجل_فانكشنز_كلاود_فونكتيونس_ف_2_سيرفيسيس_فونكتيون_سيرفيك_كلينت_كلينت_تسجيل_سوبورتيد": "google.cloud.functions_v2.services.function_service.client.CLIENT_LOGGING_SUPPORTED",
+}
+
+IMPORT_MODULES = ['google.cloud.functions_v2', 'google.cloud.functions_v2.services.function_service.async_client', 'google.cloud.functions_v2.services.function_service.client', 'google.cloud.functions_v2.services.function_service.pagers', 'google.cloud.functions_v2.services.function_service.transports.base', 'google.cloud.functions_v2.services.function_service.transports.grpc', 'google.cloud.functions_v2.services.function_service.transports.grpc_asyncio', 'google.cloud.functions_v2.services.function_service.transports.rest', 'google.cloud.functions_v2.types.functions']
+IMPORT_CHECK = r"(?<![\w.])(?:google.cloud.functions_v2)\."
+IMPORT_STATEMENT = "import " + ", ".join(IMPORT_MODULES)
+
+GOOGLE_CLOUD_FUNCTIONS_HELP = [
+    "# google_cloud_functions - دوال جوجل",
+]
+
+_GOOGLE_CLOUD_FUNCTIONS_TOKEN = re.compile(
+    r"(?P<dot>\.)?"
+    r"(?P<word>(?!\d)[\w\u064B-\u065F\u0670]+)"
+    r"(?P<open>\s*\()?"
+)
+
+USER_NAMES = set()
+
+
+def _google_cloud_functions_replace(match):
+    dot = match.group("dot")
+    word = match.group("word")
+    open_paren = match.group("open")
+    if word in USER_NAMES:
+        return match.group(0)
+    if dot:
+        return match.group(0)
+    if word in GOOGLE_CLOUD_FUNCTIONS_CONSTS:
+        return GOOGLE_CLOUD_FUNCTIONS_CONSTS[word]
+    if word in GOOGLE_CLOUD_FUNCTIONS_FUNCS:
+        return GOOGLE_CLOUD_FUNCTIONS_FUNCS[word] + (open_paren or "")
+    return match.group(0)
+
+
+def GOOGLE_CLOUD_FUNCTIONS_SUBSTITUTE(text):
+    """يترجم كلمات المكتبة في نص واحد ويُرجع المترجم."""
+    if not text:
+        return text
+    return _GOOGLE_CLOUD_FUNCTIONS_TOKEN.sub(_google_cloud_functions_replace, text)
