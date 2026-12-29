@@ -1,3 +1,5 @@
+Last updated: 2026-12-02
+
 # مكتبة google_cloud_functions للغة APL
 
 دوال جوجل. كلمات عربية للغة APL تلف حزمة Python الحقيقية `google.cloud.functions_v2`.
